@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#1f6b3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Fugas campo</title>
+<style>
+/* App de campo sin conexión. Fuentes del sistema: nada se descarga de internet. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f3,#0f1511);--card:light-dark(#fff,#18211b);--ink:light-dark(#14201a,#e8efe9);--mut:light-dark(#5a6b60,#9fb2a5);--line:light-dark(#d5ddd7,#2c3a31);--g:#1f6b3a;--g2:light-dark(#e3efe6,#1d3426);--y:#f5c400;--yi:#3a2f00;--r:light-dark(#b42318,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Roboto,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,.id,.tabs button,.fab,.kpi b{font-family:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-stretch:condensed}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) max(4vw,14px) 12px}
+.top h1{margin:0;font-size:28px;line-height:1.05}.top p{margin:2px 0 10px;opacity:.85;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.top select{background:#fff;color:#14201a;border:0;border-radius:10px;height:44px;padding:0 10px;flex:1 1 220px}
+.ghost{background:transparent;border:2px solid rgba(255,255,255,.7);color:#fff;border-radius:10px;height:44px;padding:0 14px;font-weight:600}
+.bk{display:inline-flex;align-items:center;gap:6px;font-size:14px;background:rgba(0,0,0,.22);border-radius:99px;padding:6px 12px;border:0;color:#fff}
+.dot{width:10px;height:10px;border-radius:50%;background:#9be7b0}.dot.w{background:var(--y)}.dot.e{background:#ff8a80}
+.tabs{display:flex;background:var(--g);padding:0 max(4vw,14px);gap:4px;position:sticky;top:0;z-index:5}
+.tabs button{flex:1;background:transparent;border:0;color:#cfe6d6;height:50px;font-size:19px;font-weight:700;border-bottom:4px solid transparent}
+.tabs button[aria-selected=true]{color:#fff;border-color:var(--y)}
+main{max-width:900px;margin:0 auto;padding:14px max(4vw,14px)}
+.bar input{width:100%;height:50px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 14px;margin-bottom:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.chip{flex:none;height:42px;border-radius:99px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.note{background:var(--g2);border-radius:12px;padding:10px 14px;font-size:15px;margin-bottom:10px}.note.warn{background:light-dark(#fff6cc,#3a3200)}.note.bad{background:light-dark(#fde7e4,#3d1512)}
+.list{display:grid;gap:10px}@media(min-width:760px){.list{grid-template-columns:1fr 1fr}}
+.tag{position:relative;display:block;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:6px 16px 16px 6px;padding:12px 14px 12px 40px}
+.tag::before{content:"";position:absolute;left:13px;top:18px;width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--bg)}
+.tag.leak{border-left:8px solid var(--y);padding-left:34px}.tag.leak::before{left:9px}
+.tag .id{font-size:19px;font-weight:700;overflow-wrap:anywhere;line-height:1.15}.tag .d{color:var(--mut);font-size:14px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pill{font-size:13px;border-radius:6px;padding:1px 8px;background:var(--g2);white-space:nowrap}
+.pill.y{background:var(--y);color:var(--yi);font-weight:600}.pill.r{background:var(--r);color:#fff}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.fab{position:fixed;right:max(4vw,16px);bottom:calc(env(safe-area-inset-bottom) + 18px);height:58px;padding:0 24px;border-radius:16px;border:0;background:var(--y);color:var(--yi);font-size:21px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:6}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:6px 0 16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.kpi b{display:block;font-size:34px;line-height:1}.kpi span{color:var(--mut);font-size:14px}
+.btn{height:54px;border-radius:12px;border:0;background:var(--g);color:#fff;font-weight:600;padding:0 18px;width:100%;margin-bottom:10px}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.y{background:var(--y);color:var(--yi)}
+h2{font-size:24px;margin:18px 0 6px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}.ov[hidden]{display:none}
+.sheet{background:var(--bg);width:100%;max-width:680px;max-height:100dvh;overflow:auto;border-radius:18px 18px 0 0;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:18px;max-height:94dvh}}
+.sh{position:sticky;top:0;background:var(--g);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 14px;z-index:1}.sh h2{margin:0;font-size:22px;flex:1}
+.sh button{background:transparent;border:0;color:#fff;height:44px;min-width:44px;font-weight:600}
+form{padding:12px 16px;display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.f{display:grid;gap:4px;grid-column:span 2}.f.h{grid-column:span 1}@media(max-width:420px){.f.h{grid-column:span 2}}
+.f label{font-size:14px;font-weight:600}.f label i{color:var(--r);font-style:normal}
+.f input,.f select,.f textarea{height:50px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;width:100%}.f textarea{height:84px;padding:10px 12px}
+.f small{color:var(--mut);font-size:13px}.f small.bad{color:var(--r);font-weight:600}
+.seg{display:flex;gap:6px}.seg button{flex:1;height:50px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+fieldset{grid-column:span 2;border:1px dashed var(--line);border-radius:12px;display:grid;gap:12px;grid-template-columns:1fr 1fr;padding:12px}fieldset[hidden]{display:none}legend{font-weight:600;padding:0 6px}
+.acts{grid-column:span 2;display:flex;gap:8px;flex-wrap:wrap}.acts .btn{flex:1 1 200px;margin:0}.del{background:transparent!important;color:var(--r)!important;border:1px solid var(--r)!important}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 90px);background:#14201a;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;max-width:90vw}
+</style></head><body>
+<header class="top">
+  <h1>Inventario de campo · Fugas</h1>
+  <p>Green Inspection · funciona sin internet: todo queda guardado en esta tablet</p>
+  <div class="row"><select id="camp" aria-label="Campaña"></select><button class="ghost" id="newCamp">Nueva / importar</button></div>
+  <div class="row"><select id="me" aria-label="Inspector" style="flex:0 1 200px"></select><button class="bk" id="bkChip"><i class="dot"></i><span>Respaldo</span></button></div>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-t="eq" aria-selected="true">Equipos <span id="nEq"></span></button>
+  <button role="tab" data-t="fg" aria-selected="false">Fugas <span id="nFg"></span></button>
+  <button role="tab" data-t="ex" aria-selected="false">Respaldo</button>
+</nav>
+<main>
+  <div id="banner"></div>
+  <section id="v-eq"><div class="bar"><input id="qEq" type="search" placeholder="Buscar ID, equipo o sección" autocomplete="off"></div><div class="chips" id="fEq"></div><div class="list" id="lEq"></div></section>
+  <section id="v-fg" hidden><div class="bar"><input id="qFg" type="search" placeholder="Buscar ID de fuga o equipo" autocomplete="off"></div><div class="chips" id="fFg"></div><div class="list" id="lFg"></div></section>
+  <section id="v-ex" hidden>
+    <h2 style="margin-top:4px">Respaldo a OneDrive</h2>
+    <div id="bkState"></div>
+    <button class="btn y" id="bkSend">Enviar respaldo (elegir OneDrive)</button>
+    <p style="color:var(--mut);font-size:14px;margin-top:0">Se abre el menú de compartir de Android: elija <b>OneDrive</b> y la carpeta de la campaña. Si no aparece, el archivo se guarda en Descargas para subirlo después. Enviar el respaldo varias veces no duplica datos.</p>
+    <h2>Resumen</h2><div class="kpis" id="kpis"></div><div id="alerts"></div>
+    <button class="btn sec" id="xlsx">Exportar Excel (libro de campaña)</button>
+    <h2>Importar</h2>
+    <p style="color:var(--mut);font-size:14px;margin-top:0">Paquete de campaña enviado por la oficina, o respaldo de otro inspector o tablet. Se combinan por ID; queda la versión más reciente.</p>
+    <button class="btn sec" id="impBtn">Importar archivo (.json)</button><input type="file" id="imp" accept=".json,application/json" hidden>
+    <h2>Dispositivo</h2><p id="dev" style="color:var(--mut);font-size:14px"></p>
+    <button class="btn sec" id="inst" hidden>Instalar en la pantalla de inicio</button>
+  </section>
+</main>
+<button class="fab" id="fab">+ Equipo</button>
+<div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="sh"><h2 id="dT"></h2><button id="dX">Cerrar</button></div><form id="frm" novalidate></form></div></div>
+<datalist id="dlSec"></datalist><datalist id="dlEqId"></datalist><datalist id="dlInst"></datalist>
+<script src="xlsx.full.min.js"></script>
+<script>{
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const stamp=()=>{const d=new Date();return today()+'_'+pad(d.getHours())+pad(d.getMinutes())};
+const norm=s=>String(s||'').trim().toUpperCase();
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)};
+const L={Nodo:["Pozo","Facilidad"],SiNo:["SI","NO"],
+ TipoEquipo:["Cabezal de pozo","Múltiple","Tanque","Línea de flujo","Bomba","Separador","Enfriador","Drum","Compresor","Intercambiador","Tea","Tubería","Otro"],
+ EquipoANH:["Bombas neumáticas","Compresores","Scrubber","Intercambiadores de calor","Controles neumáticos","Deshidratadores de glicol","Deshidratadora Joule-Thomson","Líneas de flujo","Equipos de Quema","Tanques","Separadores","Otro"],
+ SeccionANH:["Cabezal de pozo","Línea Anular","Línea de pozo","Manifold de producción","Separadores","Planta Tratamiento de gas","Tratamiento crudo","Secado primario","Gun Barrel","Tanques de almacenamiento","Cargadero","Otro"],
+ Componente:["VÁLVULA","CONEXIÓN","TAPÓN","BRIDA","TUBERÍA","ALIVIO","BASE DE POZO","UNIÓN","VÁLVULA REGULADORA DE PRESIÓN","DRENAJE","EMPAQUE","INSTRUMENTO","ESCOTILLA","VENTANILLA","MEDIDOR","JUNTA COMPRESOR","OTRO"],
+ TipoPozo:["Productor","Inyector","Disposal"],Estado:["Activo","Inactivo","Abandonado"],EstadoANH:["En operación","Fuera de operación","Por incorporar","Dado de baja"],
+ Servicio:["Crudo Pesado","Crudo Liviano","Gas","Flujo Bifásico","Flujo Trifásico","Agua"],EstadoFuga:["Abierta","Cerrada"],Origen:["Nueva","Existente"],
+ Accion:["Reparación","Reemplazo"],PDRF:["Dentro PDRF","Fuera PDRF","5% materialidad"],Mes:["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"]};
+// [clave, etiqueta, obligatorio, tipo, media columna, ayuda, grupo]
+const EQF=[["idEquipo","ID Equipo",1,"t",0,"Código del equipo asignado por el cliente"],["nodo","Nodo",1,"seg:Nodo",0],["seccion","Sección",1,"t:dlSec",0],["equipo","Equipo (descripción)",1,"t",0],
+ ["tipoEquipo","Tipo de equipo",0,"s:TipoEquipo",0],["seccionANH","Sección ANH",0,"s:SeccionANH",1],["equipoANH","Equipo ANH",0,"s:EquipoANH",1],
+ ["servicio","Servicio (fluido)",0,"s:Servicio",1],["estadoANH","Estado ANH",0,"s:EstadoANH",1],["tipoPozo","Tipo de pozo",0,"s:TipoPozo",1],["estado","Estado del pozo",0,"s:Estado",1],
+ ["horasAnio","Horas de servicio al año",0,"n",1,"8760 si opera todo el año"],["fecha","Fecha inspección",0,"d",1],["inspector","Inspector",0,"insp",1],["obs","Observaciones",0,"a",0]];
+const FGF=[["idFuga","ID Fuga (plaqueta)",1,"t",0,"Tal como queda en la etiqueta"],["idEquipo","ID Equipo",1,"t:dlEqId",0],["componente","Componente",1,"s:Componente",1],["estadoF","Estado",1,"s:EstadoFuga",1],
+ ["ppm","Concentración (ppm)",0,"n",1,"Detector; máx. 10000"],["lmin","Cuantificación (l/min)",0,"n",1,"Vacío si aún no se cuantifica"],["fechaDet","Fecha detección",0,"d",1],["fechaCuant","Fecha cuantificación",0,"d",1,"Máximo 48 h después de detectar"],
+ ["patm","Presión atmosférica (kPa)",0,"n",1,"Al momento de cuantificar"],["tamb","Temperatura ambiente (°C)",0,"n",1],["instDet","ID instrumento detección",0,"t:dlInst",1],["instCuant","ID instrumento cuantificación",0,"t:dlInst",1],
+ ["inspector","Inspector",0,"insp",1],["origen","Origen",0,"s:Origen",1],["recurrente","¿Se repite en este componente?",0,"s:SiNo",1],["veces","Veces que se ha presentado",0,"n",1],
+ ["parada","¿Requiere parada o inspección riesgosa?",0,"s:SiNo",0,"Define el plazo de reparación del art. 51"],["comentario","Comentario",0,"a",0],
+ ["fechaCierre","Fecha de cierre",0,"d",1,"","c"],["ppmCierre","ppm en cierre",0,"n",1,"Debe ser < 500","c"],["inspCierre","Inspector cierre",0,"insp",1,"","c"],["instCierre","Instrumento que corroboró",0,"t:dlInst",1,"","c"],
+ ["accion","Acción planeada",0,"s:Accion",1,"","o"],["pdrf","Esquema",0,"s:PDRF",1,"","o"],["mes","Mes planeado",0,"s:Mes",1,"","o"],["anio","Año planeado",0,"n",1,"","o"],["campOrigen","Campaña de origen",0,"t",0,"Solo fugas existentes","o"]];
+const CF=[["facilidad","Nombre de la facilidad",1,"t",0],["sigla","Sigla",1,"t",1,"Sigla corta de la facilidad"],["campo","Campo",0,"t",1],["oec","OEC",1,"n",1],["oin","OIN",1,"n",1],["inicio","Fecha inicio",0,"d",1],["semestre","Semestre",0,"t",1,"Ej. S2-2026"],["insps","Inspectores (iniciales, separadas por coma)",1,"t",0,"Ej. EB, EV, FT, JV"],["instrs","Instrumentos (IDs, separados por coma)",0,"t",0,"Ej. E005.3, E005.6, QOGI-01"]];
+
+/* ---------- almacenamiento en el dispositivo (IndexedDB) ---------- */
+let idb=null;const R=new Map();// k -> {k,t,cid,id,data,ts,by,del}
+function openDB(){return new Promise((ok,ko)=>{const q=indexedDB.open('fugas-campo',1);q.onupgradeneeded=()=>q.result.createObjectStore('recs',{keyPath:'k'});q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})}
+function putMany(arr){return new Promise((ok,ko)=>{const tx=idb.transaction('recs','readwrite');arr.forEach(r=>tx.objectStore('recs').put(r));tx.oncomplete=ok;tx.onerror=()=>ko(tx.error);tx.onabort=()=>ko(tx.error)})}
+function loadAll(){return new Promise((ok,ko)=>{const q=idb.transaction('recs').objectStore('recs').getAll();q.onsuccess=()=>{q.result.forEach(r=>R.set(r.k,r));ok()};q.onerror=()=>ko(q.error)})}
+const devId=LS.get('dev','')||(()=>{const v='T'+Math.random().toString(36).slice(2,8).toUpperCase();LS.set('dev',v);return v})();
+async function save(t,cid,id,data,del){const me=LS.get('me','');const r={k:t+'|'+cid+(t==='c'?'':'|'+id),t,cid,id,data:del?null:data,ts:Date.now(),by:(me||'?')+'@'+devId,del:!!del};
+  try{await putMany([r]);R.set(r.k,r);return true}catch(e){alert2('NO SE GUARDÓ: '+(e&&e.message||e)+'. No cierre la app; intente de nuevo.');return false}}
+function alert2(t){$('#banner').innerHTML='<div class="note bad">'+esc(t)+'</div>'}
+const recs=(t,cid)=>[...R.values()].filter(r=>r.t===t&&r.cid===cid&&!r.del);
+const camps=()=>[...R.values()].filter(r=>r.t==='c'&&!r.del).sort((a,b)=>(b.data.creada||'').localeCompare(a.data.creada||''));
+
+let cid=LS.get('cid',''),tab='eq',fe='Todos',ff='Todos',cur=null,instEvt=null;
+const C=()=>R.get('c|'+cid)?.data||{};
+const eqMap=()=>{const m={};recs('e',cid).forEach(r=>m[r.id]=r.data);return m};
+const fgMap=()=>{const m={};recs('f',cid).forEach(r=>m[r.id]=r.data);return m};
+const changes=()=>{const lb=LS.get('lb:'+cid,0);return [...R.values()].filter(r=>r.cid===cid&&r.ts>lb).length};
+
+function renderTop(){const cs=camps();if(!cid||!R.get('c|'+cid)||R.get('c|'+cid).del)cid=cs[0]?.cid||'';LS.set('cid',cid);
+  $('#camp').innerHTML=cs.length?cs.map(r=>'<option value="'+esc(r.cid)+'"'+(r.cid===cid?' selected':'')+'>'+esc(r.data.sigla+' · OEC '+r.data.oec+' OIN '+r.data.oin+(r.data.semestre?' · '+r.data.semestre:''))+'</option>').join(''):'<option value="">Sin campañas: cree o importe una</option>';
+  const ins=C().inspectores||[],me=LS.get('me','');$('#me').innerHTML='<option value="">Inspector: elegir</option>'+ins.map(i=>'<option'+(i===me?' selected':'')+'>'+esc(i)+'</option>').join('');
+  $('#dlInst').innerHTML=(C().instrumentos||[]).map(i=>'<option value="'+esc(i)+'">').join('');
+  const n=changes(),lb=LS.get('lb:'+cid,0),h=lb?(Date.now()-lb)/36e5:null,cls=!cid?'':(n&&(h===null||h>12))?'e':n?'w':'';
+  $('#bkChip').innerHTML='<i class="dot '+cls+'"></i><span>'+(!cid?'Sin campaña':n?n+' cambios sin respaldar':'Respaldo al día')+'</span>';
+  $('#bkState').innerHTML=cid?'<div class="note '+(cls==='e'?'bad':cls==='w'?'warn':'')+'">'+(lb?'Último respaldo: '+esc(new Date(lb).toLocaleString())+'. ':'Esta campaña aún no tiene respaldo. ')+(n?'<b>'+n+' cambio(s) solo están en esta tablet.</b>':'Todo lo registrado ya está en un respaldo.')+'</div>':''}
+function render(){renderTop();const E=eqMap(),F=fgMap(),lk=new Set(Object.values(F).map(f=>f.idEquipo));
+  $('#nEq').textContent='('+Object.keys(E).length+')';$('#nFg').textContent='('+Object.keys(F).length+')';
+  $('#dlSec').innerHTML=[...new Set(Object.values(E).map(e=>e.seccion).filter(Boolean))].map(s=>'<option value="'+esc(s)+'">').join('');
+  $('#dlEqId').innerHTML=Object.values(E).map(e=>'<option value="'+esc(e.idEquipo)+'">'+esc(e.equipo||'')+'</option>').join('');
+  const chips=(id,o,c)=>$(id).innerHTML=o.map(x=>'<button class="chip" data-v="'+esc(x)+'" aria-pressed="'+(x===c)+'">'+esc(x)+'</button>').join('');
+  chips('#fEq',['Todos','Pozo','Facilidad','Con fuga','Pendientes de inspección'],fe);chips('#fFg',['Todos','Abierta','Cerrada','Sin cuantificar'],ff);
+  if(!cid){$('#lEq').innerHTML=$('#lFg').innerHTML='<p class="empty">Toque “Nueva / importar” para crear la campaña o cargar el paquete que le envió la oficina.</p>';renderEx(E,F);return}
+  const q=$('#qEq').value.toLowerCase();let es=Object.entries(E).filter(([k,e])=>(!q||[e.idEquipo,e.equipo,e.seccion].join(' ').toLowerCase().includes(q))&&(fe==='Todos'||(fe==='Con fuga'?lk.has(e.idEquipo):fe==='Pendientes de inspección'?!e.fecha:e.nodo===fe))).sort((a,b)=>a[0].localeCompare(b[0]));
+  $('#lEq').innerHTML=es.length?es.slice(0,300).map(([k,e])=>'<button class="tag'+(lk.has(e.idEquipo)?' leak':'')+'" data-e="'+esc(k)+'"><div class="id">'+esc(e.idEquipo)+'</div><div class="d">'+esc(e.equipo)+'</div><div class="d">'+esc(e.nodo)+' · '+esc(e.seccion)+'</div><div class="pills">'+(lk.has(e.idEquipo)?'<span class="pill y">Con fuga</span>':'')+(e.fecha?'<span class="pill">'+esc(e.fecha)+'</span>':'<span class="pill r">Sin inspeccionar</span>')+(e.inspector?'<span class="pill">'+esc(e.inspector)+'</span>':'')+(e.tipoEquipo?'<span class="pill">'+esc(e.tipoEquipo)+'</span>':'')+'</div></button>').join('')+(es.length>300?'<p class="empty">Mostrando 300 de '+es.length+'. Use la búsqueda.</p>':''):'<p class="empty">'+(Object.keys(E).length?'Ningún equipo coincide.':'Aún no hay equipos. Toque “+ Equipo”.')+'</p>';
+  const qf=$('#qFg').value.toLowerCase();let fs=Object.entries(F).filter(([k,f])=>(!qf||[f.idFuga,f.idEquipo,f.componente].join(' ').toLowerCase().includes(qf))&&(ff==='Todos'||(ff==='Sin cuantificar'?(f.estadoF==='Abierta'&&!f.lmin):f.estadoF===ff))).sort((a,b)=>a[0].localeCompare(b[0]));
+  $('#lFg').innerHTML=fs.length?fs.map(([k,f])=>'<button class="tag'+(f.estadoF==='Abierta'?' leak':'')+'" data-f="'+esc(k)+'"><div class="id">'+esc(f.idFuga)+'</div><div class="d">'+esc(f.componente)+' · '+esc(f.idEquipo)+(E[f.idEquipo]?'':' (equipo no registrado)')+'</div><div class="pills"><span class="pill '+(f.estadoF==='Abierta'?'y':'')+'">'+esc(f.estadoF)+'</span>'+(f.ppm?'<span class="pill">'+esc(f.ppm)+' ppm</span>':'')+(f.lmin?'<span class="pill">'+esc(f.lmin)+' l/min</span>':(f.estadoF==='Abierta'?'<span class="pill r">Sin cuantificar</span>':''))+(f.origen?'<span class="pill">'+esc(f.origen)+'</span>':'')+'</div></button>').join(''):'<p class="empty">'+(Object.keys(F).length?'Ninguna fuga coincide.':'Sin fugas registradas.')+'</p>';
+  renderEx(E,F)}
+const days=(a,b)=>(new Date(b)-new Date(a))/864e5;
+function renderEx(E,F){const ev=Object.values(E),fv=Object.values(F),lk=new Set(fv.map(f=>f.idEquipo));
+  $('#kpis').innerHTML=[[ev.length,'Equipos'],[ev.filter(e=>e.fecha).length,'Inspeccionados'],[ev.filter(e=>lk.has(e.idEquipo)).length,'Equipos con fuga'],[fv.length,'Fugas'],[fv.filter(f=>f.estadoF==='Abierta').length,'Abiertas'],[fv.filter(f=>f.estadoF==='Cerrada').length,'Cerradas']].map(([n,l])=>'<div class="kpi"><b>'+n+'</b><span>'+l+'</span></div>').join('');
+  const ids=new Set(ev.map(e=>e.idEquipo)),a=[],c=(n,t)=>n&&a.push(n+' '+t);
+  c(fv.filter(f=>!ids.has(f.idEquipo)).length,'fuga(s) con ID de equipo que no está en Equipos');
+  c(fv.filter(f=>f.ppm&&+f.ppm<500).length,'fuga(s) con menos de 500 ppm (no son fuga, art. 3)');
+  c(fv.filter(f=>f.estadoF==='Abierta'&&!f.lmin).length,'fuga(s) abiertas sin cuantificar');
+  c(fv.filter(f=>f.fechaDet&&f.fechaCuant&&days(f.fechaDet,f.fechaCuant)>2).length,'fuga(s) cuantificadas más de 48 h después de detectar (art. 59)');
+  c(fv.filter(f=>f.estadoF==='Cerrada'&&!f.fechaCierre).length,'cierre(s) sin fecha');
+  c(fv.filter(f=>f.ppmCierre&&+f.ppmCierre>=500).length,'cierre(s) con 500 ppm o más (no reparada, art. 61)');
+  c(ev.filter(e=>!e.fecha).length,'equipo(s) sin fecha de inspección');
+  $('#alerts').innerHTML=a.length?'<div class="note warn"><b>Revisar:</b><br>'+a.map(esc).join('<br>')+'</div>':'<div class="note">Sin alertas.</div>';
+  $('#dev').textContent='Tablet '+devId+(navigator.storage&&navigator.storage.persisted?'':'')}
+
+/* ---------- formularios ---------- */
+function field([k,lab,req,typ,half,hint,grp],v){const id='i_'+k,val=v??'';let inp;
+  if(typ.startsWith('seg:'))inp='<div class="seg" data-k="'+k+'">'+L[typ.slice(4)].map(o=>'<button type="button" data-v="'+esc(o)+'" aria-pressed="'+(o===val)+'">'+esc(o)+'</button>').join('')+'</div>';
+  else if(typ.startsWith('s:'))inp='<select id="'+id+'"><option value=""></option>'+L[typ.slice(2)].map(o=>'<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+  else if(typ==='insp')inp='<select id="'+id+'"><option value=""></option>'+(C().inspectores||[]).map(o=>'<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+  else if(typ==='a')inp='<textarea id="'+id+'">'+esc(val)+'</textarea>';
+  else{const t=typ==='d'?'date':typ==='n'?'text" inputmode="decimal':'text',dl=typ.startsWith('t:')?'" list="'+typ.slice(2):'';inp='<input id="'+id+'" type="'+t+dl+'" value="'+esc(val)+'" autocomplete="off">'}
+  return '<div class="f'+(half?' h':'')+'"><label for="'+id+'">'+esc(lab)+(req?' <i>*</i>':'')+'</label>'+inp+'<small id="h_'+k+'">'+esc(hint||'')+'</small></div>'}
+function open(kind,key,pre){const isE=kind==='e',isC=kind==='c',F=isC?CF:isE?EQF:FGF,me=LS.get('me','');
+  let v=key?{...(isE?eqMap():fgMap())[key]}:isC?{inicio:today()}:isE?{fecha:today(),inspector:me,horasAnio:'8760',estadoANH:'En operación'}:{fechaDet:today(),fechaCuant:today(),inspector:me,estadoF:'Abierta',origen:'Nueva',accion:'Reparación',pdrf:'Dentro PDRF',recurrente:'NO',parada:'NO'};
+  if(pre)Object.assign(v,pre);cur={kind,key};$('#dT').textContent=(key?'Editar ':'Nuevo ')+(isC?'campaña':isE?'equipo':'registro de fuga');
+  let h=F.filter(f=>!f[6]).map(f=>field(f,v[f[0]])).join('');
+  if(!isE&&!isC)h+='<fieldset data-cl><legend>Cierre de la fuga</legend>'+F.filter(f=>f[6]==='c').map(f=>field(f,v[f[0]])).join('')+'</fieldset><fieldset><legend>Programa ANH (FR-23 / FR-24)</legend>'+F.filter(f=>f[6]==='o').map(f=>field(f,v[f[0]])).join('')+'</fieldset>';
+  h+='<div class="acts"><button class="btn" type="submit">Guardar</button>'+(isE&&key?'<button class="btn sec" type="button" id="addLeak">+ Fuga en este equipo</button>':'')+(key&&!isC?'<button class="btn del" type="button" id="delB">Eliminar</button>':'')+'</div><p id="fMsg" role="status" style="grid-column:span 2;margin:0;color:var(--r)"></p>';
+  if(isC&&!key)h='<div class="acts"><button class="btn sec" type="button" id="impC">Importar paquete de campaña (.json)</button></div><p style="grid-column:span 2;margin:0;color:var(--mut)">O cree la campaña aquí:</p>'+h;
+  $('#frm').innerHTML=h;$('#ov').hidden=false;
+  if(!isE&&!isC){const s=()=>{$('[data-cl]').hidden=$('#i_estadoF').value!=='Cerrada'};$('#i_estadoF').onchange=s;s();
+    const chk=()=>{const p=$('#i_ppm').value.replace(',','.'),pc=$('#i_ppmCierre').value.replace(',','.'),dd=$('#i_fechaDet').value,dc=$('#i_fechaCuant').value;
+      const b1=p!==''&&+p<500,b2=pc!==''&&+pc>=500,b3=dd&&dc&&days(dd,dc)>2;
+      $('#h_ppm').textContent=b1?'Menos de 500 ppm no se considera fuga':'Detector; máx. 10000';$('#h_ppm').className=b1?'bad':'';
+      $('#h_ppmCierre').textContent=b2?'Con 500 ppm o más la fuga no queda reparada':'Debe ser < 500';$('#h_ppmCierre').className=b2?'bad':'';
+      $('#h_fechaCuant').textContent=b3?'Más de 48 h después de la detección (art. 59)':'Máximo 48 h después de detectar';$('#h_fechaCuant').className=b3?'bad':''};
+    ['#i_ppm','#i_ppmCierre','#i_fechaDet','#i_fechaCuant'].forEach(s=>$(s).addEventListener('input',chk));chk()}}
+const close=()=>{$('#ov').hidden=true;cur=null};
+$('#dX').onclick=close;$('#ov').onclick=e=>{if(e.target.id==='ov')close()};
+$('#frm').addEventListener('click',async e=>{const b=e.target.closest('.seg button');if(b){b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  if(e.target.id==='impC'){close();$('#imp').click()}
+  if(e.target.id==='delB'){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Toque otra vez para eliminar';return}
+    if(await save(cur.kind,cid,cur.key,null,true)){close();render()}}
+  if(e.target.id==='addLeak'){const id=cur.key;close();open('f',null,{idEquipo:id})}});
+$('#frm').onsubmit=async e=>{e.preventDefault();const {kind,key}=cur,F=kind==='c'?CF:kind==='e'?EQF:FGF,d=key?{...(kind==='e'?eqMap():fgMap())[key]}:{};
+  for(const [k,lab,req,typ] of F){let v=typ.startsWith('seg:')?($('#frm [data-k="'+k+'"] [aria-pressed=true]')?.dataset.v||''):($('#i_'+k)?.value||'').trim();if(typ==='n')v=v.replace(',','.');
+    if(req&&!v){$('#fMsg').textContent='Falta: '+lab;return}d[k]=v}
+  if(kind==='c'){const id=(norm(d.sigla)+'-OEC'+d.oec+'-OIN'+d.oin).replace(/[^A-Z0-9_.-]/g,'_');d.sigla=norm(d.sigla);
+    d.inspectores=d.insps.split(/[,;\s]+/).map(norm).filter(Boolean);d.instrumentos=(d.instrs||'').split(/[,;]+/).map(s=>s.trim()).filter(Boolean);delete d.insps;delete d.instrs;d.creada=new Date().toISOString();
+    if(await save('c',id,id,d)){cid=id;LS.set('cid',cid);close();render()}return}
+  if(kind==='e'){d.idEquipo=norm(d.idEquipo);const id=d.idEquipo;if(!key&&eqMap()[id]){$('#fMsg').textContent='Ese ID de equipo ya existe en la campaña.';return}
+    if(key&&key!==id)await save('e',cid,key,null,true);if(await save('e',cid,id,d)){close();render();toast('Equipo guardado en la tablet')}return}
+  d.idFuga=norm(d.idFuga);d.idEquipo=norm(d.idEquipo);const id=d.idFuga;if(!key&&fgMap()[id]){$('#fMsg').textContent='Ese ID de fuga ya existe.';return}
+  if(key&&key!==id)await save('f',cid,key,null,true);if(await save('f',cid,id,d)){close();render();toast('Fuga guardada en la tablet')}};
+
+/* ---------- respaldo, importación y Excel ---------- */
+function snapshot(){const all=[...R.values()].filter(r=>r.cid===cid);const c=C();
+  return{app:'fugas-campo',version:1,exportado:new Date().toISOString(),tablet:devId,inspector:LS.get('me',''),campana:cid,datos_campana:c,registros:all}}
+async function deliver(name,blob){const file=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return 'shared'}catch(e){if(e.name==='AbortError')return 'cancel'}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return 'downloaded'}
+$('#bkSend').onclick=async()=>{if(!cid)return toast('No hay campaña');const c=C(),me=LS.get('me','')||'SIN-INSP',t0=Date.now();
+  const name='Respaldo_'+c.sigla+'_OEC'+c.oec+'_OIN'+c.oin+'_'+me+'_'+devId+'_'+stamp()+'.json';
+  const r=await deliver(name,new Blob([JSON.stringify(snapshot())],{type:'application/json'}));
+  if(r==='cancel'){toast('Respaldo cancelado: los datos siguen solo en la tablet');return}
+  LS.set('lb:'+cid,t0);render();toast(r==='shared'?'Respaldo enviado. Verifique que quedó en la carpeta de OneDrive.':'Respaldo guardado en Descargas: súbalo a OneDrive cuando pueda.')};
+$('#bkChip').onclick=()=>document.querySelector('.tabs [data-t=ex]').click();
+$('#impBtn').onclick=()=>$('#imp').click();
+$('#imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(x){return alert2('El archivo no es un respaldo válido.')}
+  if(j.app!=='fugas-campo'||!Array.isArray(j.registros))return alert2('El archivo no es un respaldo ni un paquete de esta app.');
+  const nuevos=j.registros.filter(r=>r&&r.k&&r.t&&r.cid&&(!R.get(r.k)||R.get(r.k).ts<r.ts));
+  try{await putMany(nuevos);nuevos.forEach(r=>R.set(r.k,r))}catch(x){return alert2('No se pudo importar: '+x.message)}
+  cid=j.campana;LS.set('cid',cid);render();toast(nuevos.length+' registro(s) actualizados desde el archivo')};
+$('#xlsx').onclick=async()=>{if(!window.XLSX||!cid)return;const E=Object.values(eqMap()).sort((a,b)=>a.idEquipo.localeCompare(b.idEquipo)),F=Object.values(fgMap()).sort((a,b)=>a.idFuga.localeCompare(b.idFuga)),lk=new Set(F.map(f=>f.idEquipo)),by={};E.forEach(e=>by[e.idEquipo]=e);const n=v=>v===''||v==null?'':isNaN(+v)?v:+v,c=C();
+  const HE=['ID Equipo','Nodo','Sección','Equipo (descripción)','Tipo de equipo','Sección ANH','Equipo ANH','Tipo de pozo','Estado','Crítico','Fecha inspección','Inspector (iniciales)','Fuga','Observaciones','Servicio','Estado ANH','Horas de servicio al año'];
+  const HF=['ID Fuga (plaqueta)','ID Equipo','Nodo','Sección','Equipo','Componente','Cuantificación (l/min)','Concentración (ppm)','Fecha detección','Fecha cuantificación','Inspector (iniciales)','Comentario','Origen','Campaña de origen','Dentro PDRF','Estado','Punto de gas','Fecha de cierre','ppm en cierre','Inspector cierre','Acción planeada','Mes planeado','Año planeado','Presión atmosférica (kPa)','Temperatura ambiente (°C)','Instrumento detección','Instrumento cuantificación','Recurrente','Veces','Requiere parada / insp. riesgosa','Instrumento cierre'];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([HE,...E.map(e=>[e.idEquipo,e.nodo,e.seccion,e.equipo,e.tipoEquipo,e.seccionANH,e.equipoANH,e.tipoPozo,e.estado,e.critico,e.fecha,e.inspector,lk.has(e.idEquipo)?'SI':'NO',e.obs,e.servicio,e.estadoANH,n(e.horasAnio)])]),'INVENTARIO');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([HF,...F.map(f=>{const q=by[f.idEquipo]||{};return[f.idFuga,f.idEquipo,q.nodo||'',q.seccion||'',q.equipo||'',f.componente,n(f.lmin),n(f.ppm),f.fechaDet,f.fechaCuant,f.inspector,f.comentario,f.origen,f.campOrigen,f.pdrf,f.estadoF,'',f.fechaCierre,n(f.ppmCierre),f.inspCierre,f.accion,f.mes,n(f.anio),n(f.patm),n(f.tamb),f.instDet,f.instCuant,f.recurrente,n(f.veces),f.parada,f.instCierre]})]),'FUGAS');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Campo','Valor'],['Facilidad',c.facilidad],['Sigla',c.sigla],['Campo',c.campo],['OEC',c.oec],['OIN',c.oin],['Semestre',c.semestre],['Inspectores',(c.inspectores||[]).join(', ')],['Instrumentos',(c.instrumentos||[]).join(', ')],['Tablet',devId],['Exportado',new Date().toLocaleString()]]),'CAMPANA');
+  const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});await deliver('Inventario_'+c.sigla+'_OEC'+c.oec+'_OIN'+c.oin+'_'+devId+'_'+stamp()+'.xlsx',new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))};
+
+/* ---------- navegación ---------- */
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['eq','fg','ex'].forEach(t=>$('#v-'+t).hidden=t!==tab);$('#fab').hidden=tab==='ex';$('#fab').textContent=tab==='fg'?'+ Fuga':'+ Equipo'};
+$('#fab').onclick=()=>{if(!cid)return open('c');open(tab==='fg'?'f':'e')};$('#newCamp').onclick=()=>open('c');
+$('#fEq').onclick=e=>{const b=e.target.closest('.chip');if(b){fe=b.dataset.v;render()}};$('#fFg').onclick=e=>{const b=e.target.closest('.chip');if(b){ff=b.dataset.v;render()}};
+$('#qEq').oninput=render;$('#qFg').oninput=render;
+$('#lEq').onclick=e=>{const b=e.target.closest('[data-e]');if(b)open('e',b.dataset.e)};$('#lFg').onclick=e=>{const b=e.target.closest('[data-f]');if(b)open('f',b.dataset.f)};
+$('#camp').onchange=e=>{cid=e.target.value;LS.set('cid',cid);render()};$('#me').onchange=e=>{LS.set('me',e.target.value)};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;$('#inst').hidden=false});
+$('#inst').onclick=async()=>{if(instEvt){instEvt.prompt();instEvt=null;$('#inst').hidden=true}};
+window.addEventListener('beforeunload',e=>{if(!$('#ov').hidden){e.preventDefault();e.returnValue=''}});
+
+(async()=>{try{idb=await openDB();await loadAll()}catch(e){alert2('Este navegador no permite guardar datos en la tablet ('+(e&&e.message)+'). Use Chrome.');return}
+  if(navigator.storage&&navigator.storage.persist){try{const p=await navigator.storage.persist();if(!p)$('#banner').innerHTML='<div class="note warn">Instale la app en la pantalla de inicio para que Android proteja los datos guardados.</div>'}catch(e){}}
+  if('serviceWorker' in navigator){try{await navigator.serviceWorker.register('sw.js')}catch(e){}}
+  render()})();
+}</script>
+</body></html>
